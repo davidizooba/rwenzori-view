@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rwenzori View (Mock)</title>
+<style>
+:root{--g:#2f4a2a;--g2:#4f7a3a;--fresh:#7aa95c;--y:#e0a526;--bg:#f8f4e8;--sf:#fffdf6;--tx:#2a2a1f;--mu:#6b6a55;--ln:#e4dcc4}
+[data-theme=dark]{--bg:#1b1d16;--sf:#252820;--tx:#f5f1e3;--mu:#c7c2a6;--ln:#3c3f30;--g:#e8d9a0;--g2:#5e8f48}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+.app{display:block;min-height:100vh}
+aside{position:sticky;top:0;z-index:5;background:var(--sf);color:var(--tx);padding:14px 32px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-bottom:3px solid var(--y);box-shadow:0 2px 12px rgba(47,74,42,.08)}
+aside h1{font-family:Georgia,serif;font-size:22px;font-weight:700;margin:0 28px 0 0;color:var(--g)}
+aside .nav{display:inline-block;width:auto;text-align:center;background:none;border:0;color:var(--mu);padding:8px 16px;border-radius:999px;cursor:pointer;font:inherit;font-weight:600}
+aside .nav.on,aside .nav:hover{background:var(--g);color:#fff}
+main{padding:32px;min-width:0;max-width:1280px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--ln)}
+h2{margin:0 0 20px;color:var(--g);font-family:Georgia,serif;font-size:30px;font-weight:700}h3{margin:0 0 10px;font-size:15px;font-weight:650;color:var(--tx)}
+.card{background:var(--sf);border:1px solid var(--ln);border-top:4px solid var(--fresh);border-radius:18px;padding:20px 22px;box-shadow:0 2px 10px rgba(47,74,42,.08)}.card p{margin:6px 0;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:22px;align-items:stretch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;align-items:start}
+.stat{text-align:left}.stat b{font-size:28px;color:var(--g2);display:block;line-height:1.1;margin-bottom:6px}.stat span{color:var(--mu);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.end{justify-content:flex-end;margin-top:12px}
+button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:9px 18px;background:var(--g2);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--g);border:1px solid var(--ln)}
+button.warn{background:#b42318}button.sm{padding:4px 9px;font-size:13px}
+input,select{font:inherit;padding:8px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx)}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--mu);margin-bottom:10px;text-align:left}
+table{width:100%;border-collapse:collapse;background:var(--sf);border:1px solid var(--ln);border-radius:12px;overflow:hidden;font-size:14px;display:block;overflow-x:auto;margin-bottom:16px}
+th,td{padding:12px 16px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:middle;white-space:nowrap;color:var(--tx)}
+th{background:var(--bg);color:var(--mu);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.tabs button{background:transparent;color:var(--g);border:1px solid var(--ln)}
+.tabs button.on{background:var(--g2);color:#fff}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+.bar span{min-width:150px;text-align:left;color:var(--tx);font-weight:500}
+.bar i{display:inline-block;height:14px;background:var(--fresh);border-radius:4px}
+.badge{padding:2px 8px;border-radius:12px;background:#e6f4e8;color:var(--g);font-size:12px}
+.badge.r{background:#fde7e4;color:#b42318}
+.muted{color:var(--mu);font-size:13px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:14px;z-index:9}
+.overlay.on{display:flex}
+.box{background:var(--sf);color:var(--tx);border-radius:12px;padding:18px;width:min(480px,100%);max-height:90vh;overflow:auto}
+.err{color:#b42318;min-height:1.2em;margin:4px 0}
+.toast{position:fixed;bottom:16px;right:16px;background:var(--g);color:#fff;padding:10px 14px;border-radius:8px;display:none;z-index:10}
+@media(max-width:700px){main{padding:16px}aside{padding:10px 12px;overflow-x:auto;flex-wrap:nowrap}aside h1{font-size:18px;margin:0 12px 0 0;white-space:nowrap}aside .nav{padding:7px 12px;font-size:14px;white-space:nowrap}h2{font-size:24px}.grid{grid-template-columns:1fr 1fr;gap:10px}.two{grid-template-columns:1fr;gap:12px}.top{padding-bottom:12px;margin-bottom:16px}.row input,.row select{flex:1 1 140px}.card{padding:16px}table{font-size:13px}th,td{padding:10px 12px}}
+@media print{aside,.top,.row,button{display:none!important}main{padding:0}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <h1>Rwenzori View</h1>
+  <button class="nav on" data-v="dash" onclick="go('dash')">Main Dashboard</button>
+  <button class="nav" data-v="live" onclick="go('live')">🐄 Livestock</button>
+  <button class="nav" data-v="crops" onclick="go('crops')">🌸 Crops</button>
+  <button class="nav" data-v="rep" onclick="go('rep')">Reports &amp; Analytics</button>
+  <button class="nav" data-v="set" onclick="go('set')">Settings</button>
+  <button class="nav" data-v="users" onclick="go('users')">User Management</button>
+</aside>
+<main>
+  <div class="top">
+    <label style="margin:0">Signed in as
+      <select id="role" onchange="render()"><option>Administrator</option><option>Farm Staff</option></select>
+    </label>
+    <button class="ghost" onclick="toggleTheme()">Night / Day</button>
+  </div>
+  <div id="view"></div>
+</main>
+</div>
+<div class="overlay" id="ov" onclick="if(event.target===this)closeM()"><div class="box" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const TODAY=new Date().toISOString().slice(0,10);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const yrs=(a,b)=>(new Date(b)-new Date(a))/(365.25*864e5);
+const r1=n=>Math.round(n*10)/10;
+const adm=()=>$('role').value==='Administrator';
+const opt=(arr,sel)=>arr.map(o=>`<option ${o===sel?'selected':''}>${esc(o)}</option>`).join('');
+const A=o=>Object.assign({name:'',dob:'',estAge:'',estAsOf:'',purchase:'',price:0,source:'',dam:'',sire:'',notes:'',status:'Active',endDate:'',photo:''},o);
+const mkP=o=>Object.assign({section:'',variety:'',planted:'',productive:0},o);
+
+let S={
+  farmAcres:12,
+  breeds:['Friesian','Jersey','Ankole','Sahiwal','Boran','Crossbreed'],
+  crops:['Avocado','Grapes','Matooke'],
+  animals:[
+    A({id:'COW-001',tag:'COW-001',name:'Bella',sex:'Cow',breed:'Friesian',dob:'2021-03-04',arrival:'2023-01-15',purchase:'2023-01-10',price:2500000,source:'Kasese Market',sire:'BULL-001'}),
+    A({id:'COW-002',tag:'COW-002',name:'Ruth',sex:'Cow',breed:'Jersey',dob:'2019-06-01',arrival:'2022-05-10'}),
+    A({id:'COW-003',tag:'COW-003',name:'Moses',sex:'Cow',breed:'Ankole',estAge:6,estAsOf:'2025-01-01',arrival:'2024-02-01'}),
+    A({id:'BULL-001',tag:'BULL-001',name:'Daniel',sex:'Bull',breed:'Boran',dob:'2020-08-01',arrival:'2023-09-01'}),
+    A({id:'CALF-001',tag:'CALF-001',name:'Little Bella',sex:'Cow',breed:'Friesian',dob:'2024-05-02',arrival:'2024-05-02',dam:'COW-001',sire:'BULL-001',source:'Born on farm'}),
+    A({id:'COW-004',tag:'COW-004',name:'Grace',sex:'Cow',breed:'Sahiwal',dob:'2016-01-01',arrival:'2020-01-01',status:'Sold',endDate:'2025-03-01'})
+  ],
+  events:[
+    {type:'breed',cow:'COW-001',bull:'BULL-001',date:'2023-09-01',notes:''},
+    {type:'calve',cow:'COW-001',calf:'CALF-001',date:'2024-05-02',complication:'None'},
+    {type:'breed',cow:'COW-002',bull:'BULL-001',date:'2026-08-20',notes:''}
+  ],
+  plantations:[
+    mkP({id:'PL-001',name:'Block A North',crop:'Avocado',section:'Upper field',variety:'Hass',planted:'2021-03-01',acres:4,cult:3.5,plants:300,dead:12,productive:250}),
+    mkP({id:'PL-002',name:'Trellis Row 1',crop:'Grapes',section:'Mid slope',variety:'Red Globe',planted:'2022-07-15',acres:1.5,cult:1.5,plants:800,dead:40,productive:600}),
+    mkP({id:'PL-003',name:'Lower Bank',crop:'Matooke',section:'Valley',variety:'Nakabululu',planted:'2020-11-01',acres:2,cult:1.8,plants:600,dead:25,productive:520})
+  ],
+  harvests:[
+    {id:1,plant:'PL-001',date:'2026-10-05',qty:420,unit:'kg',plantsH:0,quality:'Good',notes:''},
+    {id:2,plant:'PL-003',date:'2026-09-14',qty:35,unit:'bunches',plantsH:0,quality:'Excellent',notes:''}
+  ],
+  users:[
+    {id:1,name:'Farm Administrator',email:'admin@example.com',role:'Administrator'},
+    {id:2,name:'Farm Staff Member',email:'staff@example.com',role:'Farm Staff'}
+  ],
+  log:[]
+};
+let view='dash',sub='overview',cur=null,M=null,PENDING=null;
+let F={aq:'',ast:'All',asx:'All',abr:'All',pq:'',pc:'All',hc:'All',rf:'',rt:''};
+
+/* ---------- helpers ---------- */
+function ageOf(a){return a.dob?yrs(a.dob,TODAY):Number(a.estAge)+yrs(a.estAsOf||a.arrival,TODAY)}
+function timeOn(a){return yrs(a.arrival,a.endDate||TODAY)}
+function liveActive(){return S.animals.filter(a=>a.status==='Active')}
+function isPregnant(id){
+  const b=S.events.filter(e=>e.cow===id&&e.type==='breed').map(e=>e.date).sort();
+  if(!b.length)return false;
+  const last=b[b.length-1];
+  return yrs(last,TODAY)<0.75&&!S.events.some(e=>e.cow===id&&e.type==='calve'&&e.date>=last);
+}
+function lastBull(id){
+  const b=S.events.filter(e=>e.cow===id&&e.type==='breed').sort((x,y)=>x.date.localeCompare(y.date));
+  return b.length?b[b.length-1].bull:'';
+}
+function cropOf(pid){return(S.plantations.find(p=>p.id===pid)||{}).crop||''}
+function nameOf(pid){return(S.plantations.find(p=>p.id===pid)||{}).name||pid}
+function cultTotal(){return S.plantations.reduce((s,p)=>s+Number(p.cult),0)}
+function livingOf(p){return p.plants-p.dead}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',1800)}
+function chart(t,items){
+  const max=Math.max(1,...items.map(i=>i[1]));
+  return `<div class="card"><h3>${t}</h3>${items.map(([l,v])=>`<div class="bar"><span>${esc(l)}</span><i style="width:${v/max*55}%"></i>${v}</div>`).join('')||'<p class="muted">No data yet</p>'}</div>`;
+}
+function csv(name,rows){
+  if(!rows.length){toast('Nothing to export');return}
+  const k=Object.keys(rows[0]);
+  const t=[k.join(','),...rows.map(r=>k.map(x=>'"'+String(r[x]??'').replace(/"/g,'""')+'"').join(','))].join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));
+  a.download=name+'.csv';document.body.appendChild(a);a.click();a.remove();
+  toast('Exported '+name+'.csv');
+}
+
+/* ---------- modal + confirm ---------- */
+function modal(title,fields,vals,save){
+  M={fields,vals,save};
+  $('modal').innerHTML=`<h3>${title}</h3>`+fields.map(f=>{
+    const v=vals[f.k]??'';
+    let c;
+    if(f.opts)c=`<select id="m_${f.k}">${opt(f.opts,v)}</select>`;
+    else if(f.type==='photo')c=`<input type="file" id="m_${f.k}" accept="image/*">`;
+    else c=`<input id="m_${f.k}" type="${f.type||'text'}" value="${esc(v)}">`;
+    return `<label>${f.label}${c}</label>`;
+  }).join('')+`<p class="err" id="merr"></p><div class="row end"><button class="ghost" onclick="closeM()">Cancel</button><button onclick="submitM()">Save</button></div>`;
+  $('ov').classList.add('on');
+}
+function submitM(){
+  const v={...M.vals};
+  for(const f of M.fields){
+    if(f.type==='photo'){const fi=$('m_photo').files[0];if(fi)v[f.k]=URL.createObjectURL(fi);}
+    else{
+      v[f.k]=$('m_'+f.k).value.trim();
+      if(f.req&&!v[f.k]){$('merr').textContent=f.label.replace(' *','')+' is required';return}
+    }
+  }
+  const e=M.save(v);
+  if(e){$('merr').textContent=e;return}
+  closeM();render();
+}
+function closeM(){$('ov').classList.remove('on')}
+function ask(msg,fn){
+  PENDING=fn;
+  $('modal').innerHTML=`<h3>Are you sure?</h3><p>${msg}</p><div class="row end"><button class="ghost" onclick="closeM()">Cancel</button><button class="warn" onclick="closeM();PENDING()">Yes, continue</button></div>`;
+  $('ov').classList.add('on');
+}
+
+/* ---------- navigation ---------- */
+function go(v,id){view=v;cur=id||null;render();scrollTo(0,0)}
+function setSub(s){sub=s;render()}
+function setF(k,v){F[k]=v;tableRefresh()}
+function toggleTheme(){const h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'':'dark'}
+function render(){
+  const par={dash:'dash',live:'live',animal:'live',crops:'crops',plant:'crops',rep:'rep',set:'set',users:'users'}[view];
+  document.querySelectorAll('aside .nav').forEach(b=>b.classList.toggle('on',b.dataset.v===par));
+  $('view').innerHTML={dash:vDash,live:vLive,animal:vAnimal,crops:vCrops,plant:vPlant,rep:vRep,set:vSet,users:vUsers}[view]();
+  tableRefresh();
+}
+function tableRefresh(){
+  if(view==='live'&&sub==='animals')animalsTable();
+  if(view==='live'&&sub==='breeding')eventsTable();
+  if(view==='crops'&&sub==='plantations')plantTable();
+  if(view==='crops'&&sub==='harvests')harvTable();
+  if(view==='rep')repPreview();
+}
+const tabs=(list)=>`<div class="tabs">${list.map(([k,l])=>`<button class="${sub===k?'on':''}" onclick="setSub('${k}')">${l}</button>`).join('')}</div>`;
+
+/* ---------- dashboard ---------- */
+function vDash(){
+  const living=S.plantations.reduce((s,p)=>s+livingOf(p),0);
+  const acres=S.plantations.reduce((s,p)=>s+Number(p.acres),0);
+  return `<h2>Main Dashboard</h2><div class="two">
+    <div class="card"><h3>🐄 Livestock</h3><p>${liveActive().length} animals on the farm</p><button onclick="go('live')">Open Livestock Dashboard</button></div>
+    <div class="card"><h3>🌸 Crops</h3><p>${living} living plants on ${r1(acres)} planted acres</p><button onclick="go('crops')">Open Crops Dashboard</button></div></div>`;
+}
+
+/* ---------- livestock ---------- */
+function vLive(){
+  let body='';
+  if(sub==='overview'){
+    const act=liveActive();
+    const cows=act.filter(a=>a.sex==='Cow').length,bulls=act.filter(a=>a.sex==='Bull').length;
+    const calves=act.filter(a=>ageOf(a)<1).length;
+    const preg=act.filter(a=>a.sex==='Cow'&&isPregnant(a.id)).length;
+    const breeding=act.filter(a=>a.sex==='Cow'&&S.events.some(e=>e.type==='breed'&&e.cow===a.id)).length;
+    const sold=S.animals.filter(a=>a.status==='Sold').length,dead=S.animals.filter(a=>a.status==='Deceased').length;
+    const stats=[['Total cattle',act.length],['Cows',cows],['Bulls',bulls],['Calves (under 1 yr)',calves],['Pregnant cows',preg],['Breeding cows',breeding],['Sold',sold],['Deceased',dead]];
+    const breedC=S.breeds.map(b=>[b,act.filter(a=>a.breed===b).length]);
+    const ages=[['Under 1 yr',x=>x<1],['1 to 3 yrs',x=>x>=1&&x<3],['3 to 6 yrs',x=>x>=3&&x<6],['6+ yrs',x=>x>=6]].map(([l,f])=>[l,act.filter(a=>f(ageOf(a))).length]);
+    const years={};S.events.filter(e=>e.type==='calve').forEach(e=>{const y=e.date.slice(0,4);years[y]=(years[y]||0)+1});
+    const arr={};S.animals.forEach(a=>{const y=a.arrival.slice(0,4);arr[y]=(arr[y]||0)+1});
+    body=`<div class="grid">${stats.map(([l,v])=>`<div class="card stat"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+      <div class="grid">${chart('Cows, bulls and calves',[['Cows',cows],['Bulls',bulls],['Calves',calves]])}${chart('Breed distribution',breedC)}${chart('Calves born per year',Object.entries(years))}${chart('Age groups',ages)}${chart('Animals arrived per year',Object.entries(arr))}</div>`;
+  }
+  if(sub==='animals'){
+    body=`<div class="row">
+      <input placeholder="Search tag or name" value="${esc(F.aq)}" oninput="setF('aq',this.value)">
+      <select onchange="setF('ast',this.value)">${opt(['All','Active','Sold','Deceased','Transferred'],F.ast)}</select>
+      <select onchange="setF('asx',this.value)">${opt(['All','Cow','Bull'],F.asx)}</select>
+      <select onchange="setF('abr',this.value)">${opt(['All',...S.breeds],F.abr)}</select>
+      <button onclick="formAnimal()">+ Add animal</button>
+      <button class="ghost" onclick="exportCSV('animals')">Export CSV</button></div><div id="tbl"></div>`;
+  }
+  if(sub==='breeding'){
+    body=`<div class="row"><button onclick="recordBreeding('')">+ Record breeding</button><button onclick="recordCalving('')">+ Record calving</button><button class="ghost" onclick="exportCSV('events')">Export CSV</button></div><div id="tbl"></div>`;
+  }
+  return `<h2>🐄 Livestock</h2>`+tabs([['overview','Overview'],['animals','All Animals'],['breeding','Breeding & Calving']])+body;
+}
+function animalsTable(){
+  const q=F.aq.toLowerCase();
+  const rows=S.animals.filter(a=>(!q||(a.tag+' '+a.name).toLowerCase().includes(q))&&(F.ast==='All'||a.status===F.ast)&&(F.asx==='All'||a.sex===F.asx)&&(F.abr==='All'||a.breed===F.abr));
+  $('tbl').innerHTML=`<table><tr><th>ID</th><th>Name</th><th>Sex</th><th>Breed</th><th>Age</th><th>Time on farm</th><th>Status</th><th></th></tr>`+
+    rows.map(a=>`<tr><td>${esc(a.tag)}</td><td>${esc(a.name)}</td><td>${a.sex}</td><td>${esc(a.breed)}</td>
+      <td>${r1(ageOf(a))} yrs${a.dob?'':' (est.)'}</td><td>${r1(timeOn(a))} yrs</td>
+      <td><span class="badge ${a.status!=='Active'?'r':''}">${a.status}</span></td>
+      <td><button class="sm" onclick="go('animal','${a.id}')">View</button> <button class="sm ghost" onclick="formAnimal('${a.id}')">Edit</button></td></tr>`).join('')
+    +(rows.length?'':'<tr><td colspan="8">No animals match.</td></tr>')+`</table>`;
+}
+function eventsTable(){
+  const list=S.events.map((e,i)=>({e,i})).sort((x,y)=>y.e.date.localeCompare(x.e.date));
+  $('tbl').innerHTML=`<table><tr><th>Date</th><th>Type</th><th>Cow</th><th>Bull / Calf</th><th>Notes</th><th></th></tr>`+
+    list.map(({e,i})=>`<tr><td>${e.date}</td><td>${e.type==='breed'?'Breeding':'Calving'}</td><td>${e.cow}</td><td>${e.type==='breed'?e.bull:e.calf}</td><td>${esc(e.complication||e.notes||'')}</td>
+      <td>${adm()?`<button class="sm warn" onclick="delEvent(${i})">Delete</button>`:''}</td></tr>`).join('')
+    +(list.length?'':'<tr><td colspan="6">No records yet.</td></tr>')+`</table>`;
+}
+function delEvent(i){ask('This removes the breeding or calving record. The calf profile is kept.',()=>{S.events.splice(i,1);toast('Record deleted');render()})}
+
+function formAnimal(id){
+  const a=id?S.animals.find(x=>x.id===id):null;
+  const fields=[
+    {k:'tag',label:'Animal ID / tag *',req:1},{k:'name',label:'Name'},
+    {k:'sex',label:'Sex',opts:['Cow','Bull']},{k:'breed',label:'Breed',opts:S.breeds},
+    {k:'dob',label:'Date of birth (if known)',type:'date'},{k:'estAge',label:'Estimated age in years (if no DOB)',type:'number'},
+    {k:'arrival',label:'Date arrived on farm *',type:'date',req:1},{k:'purchase',label:'Date purchased',type:'date'},
+    {k:'price',label:'Purchase price (UGX)',type:'number'},{k:'source',label:'Source / seller'},
+    {k:'dam',label:'Mother ID'},{k:'sire',label:'Father ID'},{k:'notes',label:'Notes'},
+    {k:'photo',label:'Photograph',type:'photo'}
+  ];
+  const vals=a?{...a}:{sex:'Cow',breed:S.breeds[0]};
+  modal(a?'Edit animal':'Add new animal',fields,vals,v=>{
+    if(!v.tag)return 'Animal ID is required';
+    if(!v.arrival)return 'Arrival date is required';
+    if(!v.dob&&!v.estAge)return 'Enter a date of birth or an estimated age';
+    if(!a&&S.animals.some(x=>x.id===v.tag))return 'That ID already exists';
+    const est=v.estAge?Number(v.estAge):'';
+    const rec={tag:v.tag,name:v.name,sex:v.sex,breed:v.breed,dob:v.dob,estAge:est,
+      estAsOf:est?(a&&a.estAge===est?a.estAsOf:TODAY):'',
+      arrival:v.arrival,purchase:v.purchase,price:Number(v.price)||0,source:v.source,dam:v.dam,sire:v.sire,notes:v.notes,photo:v.photo||''};
+    if(a)Object.assign(a,rec);else S.animals.push(A(Object.assign({id:v.tag},rec)));
+    toast('Animal saved');return null;
+  });
+}
+function setStatus(id,st){
+  const a=S.animals.find(x=>x.id===id);
+  if(st==='Active'){a.status='Active';a.endDate='';toast('Restored to Active');render();return}
+  modal('Mark '+st,[{k:'date',label:'Date *',type:'date',req:1}],{date:TODAY},v=>{
+    a.status=st;a.endDate=v.date;toast('Status updated');return null;
+  });
+}
+function delAnimal(id){
+  ask('This deletes the animal and its breeding links. To keep history, use Mark Sold or Mark Deceased instead.',()=>{
+    S.animals=S.animals.filter(x=>x.id!==id);S.events=S.events.filter(e=>e.cow!==id);
+    go('live');toast('Animal deleted');
+  });
+}
+function recordBreeding(cow){
+  const cows=liveActive().filter(a=>a.sex==='Cow').map(a=>a.id);
+  const bulls=liveActive().filter(a=>a.sex==='Bull').map(a=>a.id);
+  modal('Record breeding',[
+    {k:'cow',label:'Cow *',opts:cows,req:1},{k:'bull',label:'Bull used',opts:bulls},
+    {k:'date',label:'Breeding date *',type:'date',req:1},{k:'notes',label:'Notes'}
+  ],{cow:cow||cows[0]||'',bull:bulls[0]||'',date:TODAY},v=>{
+    S.events.push({type:'breed',cow:v.cow,bull:v.bull,date:v.date,notes:v.notes});
+    toast('Breeding recorded');return null;
+  });
+}
+function recordCalving(cow){
+  const cows=liveActive().filter(a=>a.sex==='Cow').map(a=>a.id);
+  modal('Record calving',[
+    {k:'cow',label:'Cow *',opts:cows,req:1},{k:'date',label:'Calving date *',type:'date',req:1},
+    {k:'calfId',label:'Calf ID / tag *',req:1},{k:'calfSex',label:'Calf sex (Cow = female, Bull = male)',opts:['Cow','Bull']},
+    {k:'complication',label:'Birth complications (or None)'}
+  ],{cow:cow||cows[0]||'',date:TODAY,calfSex:'Cow',complication:'None'},v=>{
+    if(S.animals.some(x=>x.id===v.calfId))return 'That calf ID already exists';
+    const mother=S.animals.find(x=>x.id===v.cow);
+    S.animals.push(A({id:v.calfId,tag:v.calfId,sex:v.calfSex,breed:mother.breed,dob:v.date,arrival:v.date,dam:v.cow,sire:lastBull(v.cow),source:'Born on farm'}));
+    S.events.push({type:'calve',cow:v.cow,calf:v.calfId,date:v.date,complication:v.complication});
+    toast('Calving recorded, calf registered');return null;
+  });
+}
+function vAnimal(){
+  const a=S.animals.find(x=>x.id===cur);
+  if(!a)return `<p>Animal not found.</p><button onclick="go('live')">Back</button>`;
+  const kids=S.animals.filter(x=>x.dam===a.id);
+  const evs=S.events.filter(e=>e.cow===a.id).sort((x,y)=>y.date.localeCompare(x.date));
+  const cowBtns=a.sex==='Cow'?`<button onclick="recordBreeding('${a.id}')">Record breeding</button><button onclick="recordCalving('${a.id}')">Record calving</button>`:'';
+  const st=a.status==='Active'
+    ?['Sold','Deceased','Transferred'].map(s=>`<button class="ghost" onclick="setStatus('${a.id}','${s}')">Mark ${s}</button>`).join('')
+    :`<button class="ghost" onclick="setStatus('${a.id}','Active')">Restore to Active</button>`;
+  const del=adm()?`<button class="sm warn" onclick="delAnimal('${a.id}')">Delete</button>`:'';
+  return `<div class="row"><button class="ghost" onclick="go('live')">← Back</button><button class="ghost" onclick="formAnimal('${a.id}')">Edit</button>${cowBtns}${st}${del}</div>
+  <div class="two"><div class="card">
+    <h3>${esc(a.name||a.tag)}</h3>
+    ${a.photo?`<img src="${a.photo}" style="max-width:100%;border-radius:8px;margin-bottom:8px">`:''}
+    <p>ID <b>${esc(a.tag)}</b> · ${a.sex} · ${esc(a.breed)}</p>
+    <p>Date of birth: ${a.dob||`Unknown (estimate ${a.estAge} yrs at ${a.estAsOf||a.arrival})`}</p>
+    <p>Current age: <b>${r1(ageOf(a))} yrs</b>${a.dob?'':' (estimate)'}</p>
+    <p>Time on farm: <b>${r1(timeOn(a))} yrs</b> (arrived ${a.arrival})</p>
+    <p>Purchased: ${a.purchase||'—'} · Price: ${a.price?'UGX '+Number(a.price).toLocaleString():'—'} · Source: ${esc(a.source)||'—'}</p>
+    <p>Status: <span class="badge ${a.status!=='Active'?'r':''}">${a.status}</span>${a.endDate?' since '+a.endDate:''}</p>
+    ${a.sex==='Cow'?`<p>Pregnant: <b>${isPregnant(a.id)?'Yes':'No'}</b></p>`:''}
+    <p>Mother: ${a.dam||'—'} · Father: ${a.sire||'—'}</p>
+    <p class="muted">${esc(a.notes)}</p>
+  </div>
+  <div class="card"><h3>Breeding &amp; calving history</h3>
+    ${evs.map(e=>`<p>${e.date} · ${e.type==='breed'?'Bred to '+e.bull:'Calved: '+e.calf+(e.complication&&e.complication!=='None'?' (complication: '+esc(e.complication)+')':'')}</p>`).join('')||'<p class="muted">No records yet.</p>'}
+    <p><b>Calves produced: ${kids.length}</b></p>
+    ${kids.map(k=>`<p><button class="sm ghost" onclick="go('animal','${k.id}')">${k.tag}</button> ${k.sex}, born ${k.dob}</p>`).join('')}
+  </div></div>`;
+}
+
+/* ---------- crops ---------- */
+function vCrops(){
+  let body='';
+  if(sub==='overview'){
+    const acres=S.farmAcres,cult=cultTotal(),avail=acres-cult;
+    const living=S.plantations.reduce((s,p)=>s+livingOf(p),0);
+    const stats=[['Total farm acres',acres],['Under cultivation',r1(cult)],['Available for planting',r1(avail)],['Plantations',S.plantations.length],['Crop types',S.crops.length],['Living plants / trees',living],['Harvest records',S.harvests.length]];
+    body=`<div class="grid">${stats.map(([l,v])=>`<div class="card stat"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+      <div class="grid">${chart('Acreage by crop',S.crops.map(c=>[c,r1(S.plantations.filter(p=>p.crop===c).reduce((s,p)=>s+Number(p.cult),0))]))}
+      ${chart('Living plants by crop',S.crops.map(c=>[c,S.plantations.filter(p=>p.crop===c).reduce((s,p)=>s+livingOf(p),0)]))}
+      ${chart('Harvest records by crop',S.crops.map(c=>[c,S.harvests.filter(h=>cropOf(h.plant)===c).length]))}</div>`;
+  }
+  if(sub==='plantations'){
+    body=`<div class="row">
+      <input placeholder="Search plantation name" value="${esc(F.pq)}" oninput="setF('pq',this.value)">
+      <select onchange="setF('pc',this.value)">${opt(['All',...S.crops],F.pc)}</select>
+      <button onclick="formPlant()">+ Add plantation</button>
+      <button class="ghost" onclick="exportCSV('plantations')">Export CSV</button></div><div id="tbl"></div>`;
+  }
+  if(sub==='harvests'){
+    body=`<div class="row">
+      <select onchange="setF('hc',this.value)">${opt(['All',...S.crops],F.hc)}</select>
+      <button onclick="recordHarvest('')">+ Record harvest</button>
+      <button class="ghost" onclick="exportCSV('harvests')">Export CSV</button></div><div id="tbl"></div>`;
+  }
+  return `<h2>🌸 Crops</h2>`+tabs([['overview','Overview'],['plantations','All Plantations'],['harvests','Harvest Records']])+body;
+}
+function plantTable(){
+  const q=F.pq.toLowerCase();
+  const rows=S.plantations.filter(p=>(!q||p.name.toLowerCase().includes(q))&&(F.pc==='All'||p.crop===F.pc));
+  $('tbl').innerHTML=`<table><tr><th>ID</th><th>Name</th><th>Crop</th><th>Acres</th><th>Cultivated</th><th>Living</th><th>Dead</th><th></th></tr>`+
+    rows.map(p=>`<tr><td>${p.id}</td><td>${esc(p.name)}</td><td>${p.crop}</td><td>${p.acres}</td><td>${p.cult}</td><td>${livingOf(p)}</td><td>${p.dead}</td>
+      <td><button class="sm" onclick="go('plant','${p.id}')">View</button> <button class="sm ghost" onclick="formPlant('${p.id}')">Edit</button>${adm()?` <button class="sm warn" onclick="delPlant('${p.id}')">Delete</button>`:''}</td></tr>`).join('')
+    +(rows.length?'':'<tr><td colspan="8">No plantations match.</td></tr>')+`</table>`;
+}
+function harvTable(){
+  const rows=S.harvests.filter(h=>F.hc==='All'||cropOf(h.plant)===F.hc).sort((a,b)=>b.date.localeCompare(a.date));
+  $('tbl').innerHTML=`<table><tr><th>Date</th><th>Plantation</th><th>Crop</th><th>Quantity</th><th>Quality</th><th></th></tr>`+
+    rows.map(h=>`<tr><td>${h.date}</td><td>${esc(nameOf(h.plant))}</td><td>${cropOf(h.plant)}</td><td>${h.qty} ${h.unit}</td><td>${h.quality}</td>
+      <td>${adm()?`<button class="sm warn" onclick="delHarvest(${h.id})">Delete</button>`:''}</td></tr>`).join('')
+    +(rows.length?'':'<tr><td colspan="6">No harvest records.</td></tr>')+`</table>`;
+}
+function formPlant(id){
+  const p=id?S.plantations.find(x=>x.id===id):null;
+  const fields=[
+    {k:'name',label:'Plantation / block name *',req:1},{k:'crop',label:'Crop',opts:S.crops},
+    {k:'section',label:'Farm location / section'},{k:'variety',label:'Variety'},
+    {k:'planted',label:'Date planted',type:'date'},
+    {k:'acres',label:'Total acres allocated *',type:'number',req:1},
+    {k:'cult',label:'Acres currently cultivated',type:'number'},
+    {k:'plants',label:'Plants / trees planted',type:'number'},
+    {k:'dead',label:'Dead plants',type:'number'},
+    {k:'productive',label:'Productive plants',type:'number'}
+  ];
+  modal(p?'Edit plantation':'Add plantation',fields,p?{...p}:{crop:S.crops[0],dead:0,productive:0},v=>{
+    const acres=Number(v.acres),cult=Number(v.cult)||0,plants=Number(v.plants)||0,dead=Number(v.dead)||0;
+    if(!(acres>0))return 'Total acres must be more than 0';
+    if(cult>acres)return 'Cultivated acres cannot exceed total acres';
+    if(dead>plants)return 'Dead plants cannot exceed plants planted';
+    const others=S.plantations.filter(x=>!p||x.id!==p.id).reduce((s,x)=>s+Number(x.acres),0);
+    if(others+acres>S.farmAcres)return `This would exceed the farm's ${S.farmAcres} acres`;
+    const rec={name:v.name,crop:v.crop,section:v.section,variety:v.variety,planted:v.planted,acres,cult,plants,dead,productive:Number(v.productive)||0};
+    if(p)Object.assign(p,rec);else S.plantations.push(mkP(Object.assign({id:'PL-'+String(Date.now()).slice(-6)},rec)));
+    toast('Plantation saved');return null;
+  });
+}
+function delPlant(id){
+  ask('This deletes the plantation and its harvest records. Consider keeping it for history instead.',()=>{
+    S.plantations=S.plantations.filter(p=>p.id!==id);S.harvests=S.harvests.filter(h=>h.plant!==id);
+    go('crops');setSub('plantations');toast('Plantation deleted');
+  });
+}
+function delHarvest(id){ask('Remove this harvest record?',()=>{S.harvests=S.harvests.filter(h=>h.id!==id);render();toast('Harvest removed')})}
+function recordHarvest(plant){
+  modal('Record harvest',[
+    {k:'plant',label:'Plantation ID *',opts:S.plantations.map(p=>p.id),req:1},
+    {k:'date',label:'Harvest date *',type:'date',req:1},
+    {k:'qty',label:'Quantity harvested *',type:'number',req:1},
+    {k:'unit',label:'Unit',opts:['kg','tonnes','bunches','crates']},
+    {k:'plantsH',label:'Number of plants harvested',type:'number'},
+    {k:'quality',label:'Quality',opts:['Excellent','Good','Fair','Poor']},
+    {k:'notes',label:'Notes'}
+  ],{plant:plant||(S.plantations[0]||{}).id||'',date:TODAY,unit:'kg',quality:'Good'},v=>{
+    const q=Number(v.qty);
+    if(!(q>0))return 'Quantity must be more than 0';
+    S.harvests.push({id:Date.now(),plant:v.plant,date:v.date,qty:q,unit:v.unit,plantsH:Number(v.plantsH)||0,quality:v.quality,notes:v.notes});
+    S.log.unshift({pid:v.plant,text:`Harvested ${q} ${v.unit} (${v.quality})`,date:v.date});
+    toast('Harvest recorded');return null;
+  });
+}
+function vPlant(){
+  const p=S.plantations.find(x=>x.id===cur);
+  if(!p)return `<p>Plantation not found.</p><button onclick="go('crops')">Back</button>`;
+  const hs=S.harvests.filter(h=>h.plant===p.id).sort((a,b)=>b.date.localeCompare(a.date));
+  const logs=S.log.filter(l=>l.pid===p.id).slice(0,8);
+  const del=adm()?`<button class="sm warn" onclick="delPlant('${p.id}')">Delete</button>`:'';
+  return `<div class="row"><button class="ghost" onclick="go('crops')">← Back</button><button class="ghost" onclick="formPlant('${p.id}')">Edit</button>
+    <button onclick="recordDeaths('${p.id}')">Record deaths</button><button onclick="addPlants('${p.id}')">Add plants (new / replacements)</button>
+    <button onclick="recordHarvest('${p.id}')">Record harvest</button>${del}</div>
+  <div class="two"><div class="card">
+    <h3>${esc(p.name)}</h3>
+    <p>Crop: <b>${p.crop}</b>${p.variety?' · '+esc(p.variety):''}</p>
+    <p>Location: ${esc(p.section)||'—'} · Planted: ${p.planted||'—'}</p>
+    <p>Acres: <b>${p.acres}</b> total · ${p.cult} cultivated · ${r1(p.acres-p.cult)} available</p>
+    <p>Plants: <b>${p.plants}</b> planted · <b>${livingOf(p)}</b> living · ${p.dead} dead · ${p.productive} productive</p>
+  </div>
+  <div class="card"><h3>Harvest history</h3>
+    ${hs.map(h=>`<p>${h.date} · ${h.qty} ${h.unit} · ${h.quality}</p>`).join('')||'<p class="muted">No harvests yet.</p>'}
+    <h3 style="margin-top:14px">Activity</h3>
+    ${logs.map(l=>`<p class="muted">${l.date||''} · ${esc(l.text)}</p>`).join('')||'<p class="muted">No activity yet.</p>'}
+  </div></div>`;
+}
+function recordDeaths(id){
+  const p=S.plantations.find(x=>x.id===id);
+  modal('Record dead plants',[{k:'n',label:'Number of plants that died *',type:'number',req:1},{k:'date',label:'Date *',type:'date',req:1},{k:'note',label:'Reason / note'}],{date:TODAY},v=>{
+    const n=Number(v.n);
+    if(!(n>0))return 'Enter a number above 0';
+    if(p.dead+n>p.plants)return 'That would exceed the plants planted';
+    p.dead+=n;S.log.unshift({pid:id,text:`${n} plants died: ${v.note||'no note'}`,date:v.date});
+    toast('Living count updated');return null;
+  });
+}
+function addPlants(id){
+  const p=S.plantations.find(x=>x.id===id);
+  modal('Add plants',[{k:'n',label:'Number of plants added *',type:'number',req:1},{k:'date',label:'Date *',type:'date',req:1},{k:'note',label:'Reason (new planting or replacement)'}],{date:TODAY},v=>{
+    const n=Number(v.n);
+    if(!(n>0))return 'Enter a number above 0';
+    p.plants+=n;S.log.unshift({pid:id,text:`${n} plants added: ${v.note||'new planting'}`,date:v.date});
+    toast('Plant count updated');return null;
+  });
+}
+
+/* ---------- reports ---------- */
+function vRep(){
+  return `<h2>Reports &amp; Analytics</h2>
+  <div class="row">
+    <label>From <input type="date" value="${F.rf}" onchange="setF('rf',this.value)"></label>
+    <label>To <input type="date" value="${F.rt}" onchange="setF('rt',this.value)"></label>
+  </div>
+  <div class="row">
+    <button onclick="exportCSV('animals')">Export animals (CSV)</button>
+    <button onclick="exportCSV('plantations')">Export plantations (CSV)</button>
+    <button onclick="exportCSV('harvests')">Export harvests (CSV)</button>
+    <button onclick="exportCSV('events')">Export breeding &amp; calving (CSV)</button>
+    <button class="ghost" onclick="window.print()">Print / Save as PDF</button>
+  </div><div id="tbl"></div>`;
+}
+function inRange(d){return(!F.rf||d>=F.rf)&&(!F.rt||d<=F.rt)}
+function repPreview(){
+  const hs=S.harvests.filter(h=>inRange(h.date));
+  const sum={};hs.forEach(h=>{const k=cropOf(h.plant)+' · '+h.unit;sum[k]=(sum[k]||0)+h.qty});
+  $('tbl').innerHTML=`<div class="card"><h3>Harvest totals (${hs.length} records in range)</h3>
+    ${Object.entries(sum).map(([k,v])=>`<p>${esc(k)}: <b>${v}</b></p>`).join('')||'<p class="muted">No harvests in this range.</p>'}
+    <p class="muted" style="margin-top:10px">Acreage: ${S.farmAcres} total · ${r1(cultTotal())} cultivated · ${r1(S.farmAcres-cultTotal())} available</p></div>`;
+}
+function exportCSV(kind){
+  if(kind==='animals')csv('animals',S.animals.map(a=>({ID:a.tag,Name:a.name,Sex:a.sex,Breed:a.breed,DOB:a.dob,EstimatedAge:a.estAge,Arrived:a.arrival,Purchased:a.purchase,Price_UGX:a.price,Source:a.source,Status:a.status,Ended:a.endDate,Mother:a.dam,Father:a.sire})));
+  if(kind==='plantations')csv('plantations',S.plantations.map(p=>({ID:p.id,Name:p.name,Crop:p.crop,Section:p.section,Variety:p.variety,Planted:p.planted,Acres:p.acres,Cultivated:p.cult,Plants:p.plants,Dead:p.dead,Living:livingOf(p),Productive:p.productive})));
+  if(kind==='harvests')csv('harvests',S.harvests.filter(h=>inRange(h.date)).map(h=>({Date:h.date,Plantation:nameOf(h.plant),Crop:cropOf(h.plant),Quantity:h.qty,Unit:h.unit,Plants_harvested:h.plantsH,Quality:h.quality,Notes:h.notes})));
+  if(kind==='events')csv('breeding_calving',S.events.map(e=>({Type:e.type,Date:e.date,Cow:e.cow,Bull:e.bull||'',Calf:e.calf||'',Complication:e.complication||'',Notes:e.notes||''})));
+}
+
+/* ---------- settings ---------- */
+function vSet(){
+  if(!adm())return `<h2>Settings</h2><p>Only administrators can change settings. Switch "Signed in as" to Administrator to edit.</p>`;
+  const chip=(list,v)=>`<span class="badge">${esc(v)} <button class="sm ghost" onclick="rmList('${list}','${esc(v)}')">×</button></span> `;
+  return `<h2>Settings</h2>
+  <div class="card" style="margin-bottom:12px"><h3>Cattle breeds</h3><p>${S.breeds.map(b=>chip('breeds',b)).join('')}</p>
+    <button onclick="addList('breeds','breed')">+ Add breed</button></div>
+  <div class="card"><h3>Crops</h3><p>${S.crops.map(c=>chip('crops',c)).join('')}</p>
+    <button onclick="addList('crops','crop')">+ Add crop</button>
+    <p class="muted">A crop used by a plantation, or a breed used by an animal, cannot be removed.</p></div>`;
+}
+function addList(list,label){
+  modal('Add '+label,[{k:'name',label:'Name *',req:1}],{},v=>{
+    if(S[list].includes(v.name))return 'Already exists';
+    S[list].push(v.name);toast(label+' added');return null;
+  });
+}
+function rmList(list,val){
+  if(list==='crops'&&S.plantations.some(p=>p.crop===val)){toast('In use by a plantation');return}
+  if(list==='breeds'&&S.animals.some(a=>a.breed===val)){toast('In use by animals');return}
+  S[list]=S[list].filter(x=>x!==val);toast('Removed');render();
+}
+
+/* ---------- users ---------- */
+function vUsers(){
+  return `<h2>User Management</h2>
+  <div class="row">${adm()?'<button onclick="addUser()">+ Add user</button>':'<span class="muted">Only administrators can manage users.</span>'}</div>
+  <table><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr>`+
+  S.users.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td>
+    <td>${adm()?`<select onchange="setRole(${u.id},this.value)">${opt(['Administrator','Farm Staff'],u.role)}</select>`:u.role}</td>
+    <td>${adm()?`<button class="sm warn" onclick="delUser(${u.id})">Remove</button>`:''}</td></tr>`).join('')+`</table>
+  <p class="muted" style="margin-top:10px">Administrators can add, edit and delete records and manage settings and users. Farm Staff can add and edit records and view reports.</p>`;
+}
+function setRole(id,r){S.users.find(u=>u.id===id).role=r;toast('Role updated')}
+function addUser(){
+  modal('Add user',[{k:'name',label:'Full name *',req:1},{k:'email',label:'Email *',req:1},{k:'role',label:'Role',opts:['Farm Staff','Administrator']}],{role:'Farm Staff'},v=>{
+    S.users.push({id:Date.now(),name:v.name,email:v.email,role:v.role});toast('User added');return null;
+  });
+}
+function delUser(id){ask('Remove this user from Rwenzori View?',()=>{S.users=S.users.filter(u=>u.id!==id);render();toast('User removed')})}
+
+render();
+</script>
+</body>
+</html>
